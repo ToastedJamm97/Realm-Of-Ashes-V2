@@ -1,6 +1,6 @@
 // Realm of Ashes service worker: offline play.
 // Pages: network-first. Everything else (images, three.js, fonts): cached, refreshed in background.
-const V = 'roa-v2';
+const V = 'roa-v3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const EXT = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || !/^https?:/.test(r.url)) return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(x => { if (x.ok) save('index.html', x.clone()); return x; })
+    e.respondWith(fetch('index.html', { cache: 'no-cache' }).then(x => { if (x.ok) save('index.html', x.clone()); return x; })
       .catch(async () => (await caches.match('index.html')) || (await caches.match('./')) || Response.error()));
     return;
   }
