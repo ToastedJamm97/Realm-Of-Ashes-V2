@@ -75,7 +75,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 @keyframes lowhp{0%,100%{opacity:.15}50%{opacity:.9}}
 @keyframes tgp{0%,100%{opacity:.1}50%{opacity:.85}}
 @media (prefers-reduced-motion:reduce){#fxo{display:none}}
-#app::after{content:"Realm of Ashes v4.1";display:block;text-align:center;font-size:.7rem;color:var(--mut);opacity:.5;padding:14px 0}
+#app::after{content:"Realm of Ashes v4.2";display:block;text-align:center;font-size:.7rem;color:var(--mut);opacity:.5;padding:14px 0}
 </style>
 </head>
 <body>
@@ -458,7 +458,7 @@ const lg=T.sw?Math.sin(Math.min(T.sw,1)*Math.PI)*1.3:0;if(T.sw>=.3&&T.sl){T.sl()
 T.hero.position.set(T.hx+hx+lg,Math.sin(s*2)*.04,0);T.hero.rotation.y=T.ry+Math.sin(s*.6)*.06-(T.sw?Math.sin(Math.min(T.sw,1)*Math.PI)*.5:0);if(T.pt){const a=T.pt.geometry.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i)-.012,y=a.getY(i)-.006;if(y<0)y=6;if(x<-9)x=9;a.setX(i,x);a.setY(i,y)}a.needsUpdate=true}if(T.tails)T.tails.forEach((m,i)=>{m.rotation.z=-.22+Math.sin(s*2+i)*.1});if(T.halo){T.halo.rotation.z+=.03;T.halo.position.y=3.15+Math.sin(s*3)*.05}
 if(T.au){const a=T.au.geometry.attributes.position,f=G&&G.fr;for(let i=0;i<a.count;i++){let y=a.getY(i)+.025+(f?.03:0);if(y>2.9)y=0;a.setY(i,y)}a.needsUpdate=true;T.au.visible=!!(f||G.rr||has('shadow'));T.au.material.color.set(f?0xff3b5c:G.rr?0xff8a1f:0xa97bff);T.au.material.size=f||G.rr?.22:.13}
 if(T.en&&T.enb){let ox=0;if(T.pl){T.pl+=.05;ox-=Math.sin(Math.min(T.pl,1)*Math.PI)*1.2;if(T.pl>1)T.pl=0}if(T.eh>0){T.eh-=.05;ox+=Math.sin(T.eh*40)*.1;T.enb.material.emissiveIntensity=.18+Math.max(0,T.eh)*1.8}else if(T.chg){T.enb.material.emissiveIntensity=.35+Math.sin(s*9)*.3;if(!T.cr||s-T.cr>.55){T.cr=s;ring(T.ex,.9,0xffb040,1)}}T.en.position.set(T.ex+ox,Math.sin(s*1.6+1)*.08,0)}
-T.fg.children.slice().forEach(o=>{o.userData.l-=dt;const k=Math.max(0,o.userData.l/o.userData.m);o.userData.u(o,dt,k);if(o.userData.l<=0){T.fg.remove(o);if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}}});T.r.render(T.sc,T.cam)}
+if(T.spr)for(const f of T.spr)f(s);T.fg.children.slice().forEach(o=>{o.userData.l-=dt;const k=Math.max(0,o.userData.l/o.userData.m);o.userData.u(o,dt,k);if(o.userData.l<=0){T.fg.remove(o);if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}}});T.r.render(T.sc,T.cam)}
 function fxAdd(o,l,u){o.userData.l=l;o.userData.m=l;o.userData.u=u;T.fg.add(o)}
 function burst(x,y,z,col,n){const p=new Float32Array(n*3),v=[];for(let i=0;i<n;i++){p[i*3]=x;p[i*3+1]=y;p[i*3+2]=z;v.push([(Math.random()-.5)*4,Math.random()*4,(Math.random()-.5)*4])}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));fxAdd(new THREE.Points(g,new THREE.PointsMaterial({color:col,size:.16,transparent:true,blending:THREE.AdditiveBlending,fog:false})),.7,(o,dt,k)=>{const a=o.geometry.attributes.position;for(let i=0;i<n;i++){v[i][1]-=6*dt;a.setXYZ(i,a.getX(i)+v[i][0]*dt,a.getY(i)+v[i][1]*dt,a.getZ(i)+v[i][2]*dt)}a.needsUpdate=true;o.material.opacity=k})}
 function slash(x,col,rot){const m=new THREE.Mesh(new THREE.RingGeometry(.8,1.7,28,1,-1,2),new THREE.MeshBasicMaterial({color:col,transparent:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}));m.position.set(x,1.7,.9);m.rotation.z=rot;fxAdd(m,.3,(o,dt,k)=>{o.material.opacity=k;o.scale.setScalar(1+(1-k)*.5)})}
@@ -529,6 +529,25 @@ tchk();const v=G.view;app.innerHTML=hdr()+scene(v)+({rival:vRival,talk:vTalk,vil
 const l=$('.log');if(l)l.scrollTop=l.scrollHeight;sync3(v,FX);try{fxo(v,FX)}catch(e){}FX='';DM=0;PD=0;FK='';CRIT=0;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 $('#app').addEventListener('click',e=>{const t=e.target.closest('button[data-a]');if(!t)return;const f=A[t.dataset.a];if(f)f(t.dataset.i,t.dataset.j);render()});
 render();
+</script>
+<script id="artslots">
+/* Art slots: put <name>.webp or <name>.png next to index.html and it replaces that 3D model. No file = the 3D model stays.
+   hero, hero-light, hero-shadow, enemy-<enemy-name-with-dashes> (e.g. enemy-feral-wolf). Heroes face right, enemies face left. */
+const ART={flip:[],adj:{}};/* flip: names to mirror, e.g. ['enemy-feral-wolf']. adj: {name:{h:height,x:0,y:0}} */
+const arCache={},arSlug=n=>String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+function arLoad(key,cb){const c=arCache[key];if(c!==undefined){if(c&&c.then)c.then(cb);else cb(c);return}const p=new Promise(res=>{const ld=new THREE.TextureLoader(),ok=x=>{x.generateMipmaps=false;x.minFilter=THREE.LinearFilter;res(x)};ld.load(key+'.webp',ok,undefined,()=>ld.load(key+'.png',ok,undefined,()=>res(null)))});arCache[key]=p;p.then(t=>{arCache[key]=t;cb(t)})}
+function arFirst(keys,cb){const k=keys[0];if(!k)return cb(null,null);arLoad(k,t=>t?cb(t,k):arFirst(keys.slice(1),cb))}
+let arSh=null;function arShadowTex(){if(!arSh){const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),g=q.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,64,64);arSh=new THREE.CanvasTexture(c)}return arSh}
+function arPut(g,keys,h,isEn){g.visible=false;arFirst(keys,(t,key)=>{g.visible=true;try{if(!t||(g!==T.hero&&g!==T.en)||g.userData.art)return;g.userData.art=1;
+const adj=ART.adj[key]||{},H=adj.h||h,W=H*t.image.width/t.image.height;let tx=t;if(ART.flip.includes(key)){tx=t.clone();tx.needsUpdate=true;tx.wrapS=THREE.RepeatWrapping;tx.repeat.x=-1;tx.offset.x=1}
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,fog:false,depthWrite:false}));sp.center.set(.5,0);sp.scale.set(W,H,1);sp.position.set(adj.x||0,adj.y||0,.2);
+const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:arShadowTex(),transparent:true,depthWrite:false,fog:false}));sh.rotation.x=-Math.PI/2;sh.scale.set(W*.7,W*.25,1);sh.position.y=.03;
+g.children.slice().forEach(c=>{c.visible=false});g.add(sh);g.add(sp);
+const ph=Math.random()*6;T.spr.push(s=>{const b=Math.sin(s*2.2+ph)*.015;sp.scale.set(W*(1-b*.6),H*(1+b),1)});
+const m=isEn&&T.enb&&T.enb.material;if(m){let ev=m.emissiveIntensity;Object.defineProperty(m,'emissiveIntensity',{get:()=>ev,set:x=>{ev=x;const q=Math.min(3,1+Math.max(0,x-.18)*.9);sp.material.color.setRGB(q,q,q)},configurable:true})}}catch(e){}})}
+function arApply(v){if(!T||!T.hero)return;T.spr=[];arPut(T.hero,has('shadow')?['hero-shadow','hero']:has('light')?['hero-light','hero']:['hero'],3.1,0);
+if(T.en&&G.c&&G.c.e){const e=G.c.e,n=e.n,k=e.beast!=null?2.5:e.boss?2.2:/Ogre|Titan|Golem/.test(n)||/Wyvern|Dragon|Wyrm/.test(n)?3.8:/Rat/.test(n)?2:/Wolf|Lynx|Hound|Jackal/.test(n)?2.3:3;arPut(T.en,['enemy-'+arSlug(n)],k,1)}}
+const arB3=build3;build3=function(v){arB3(v);try{arApply(v)}catch(e){}};
 </script>
 <script id="combatfx">
 /* Combat FX pack (v4.1): hit-stop, camera punch, crit/kill/hurt flashes, boss-charge pulse, finishing blows */
