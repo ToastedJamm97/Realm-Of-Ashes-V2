@@ -75,7 +75,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 @keyframes lowhp{0%,100%{opacity:.15}50%{opacity:.9}}
 @keyframes tgp{0%,100%{opacity:.1}50%{opacity:.85}}
 @media (prefers-reduced-motion:reduce){#fxo{display:none}}
-#app::after{content:"Realm of Ashes v4.2";display:block;text-align:center;font-size:.7rem;color:var(--mut);opacity:.5;padding:14px 0}
+#app::after{content:"Realm of Ashes v4.3";display:block;text-align:center;font-size:.7rem;color:var(--mut);opacity:.5;padding:14px 0}
 </style>
 </head>
 <body>
@@ -466,7 +466,7 @@ function num(txt,x,y,col,sc){sc=sc||1;const W=txt.length>5?256:128,c=document.cr
 function bolt(x0,x1,col,done){const m=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:col,fog:false}));m.position.set(x0,1.8,0);fxAdd(m,.35,(o,dt,k)=>{o.position.x=x0+(x1-x0)*(1-k);if(k<=.05&&done){done();done=null}})}
 function ring(x,y,col,big){const m=new THREE.Mesh(new THREE.RingGeometry(.6,.75,32),new THREE.MeshBasicMaterial({color:col,transparent:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}));m.position.set(x,y,.3);fxAdd(m,.6,(o,dt,k)=>{o.scale.setScalar(1+(1-k)*(big?3:1.8));o.material.opacity=k})}
 function impact(d,k){if(!T.en)return;const x=T.ex-.4,c=T.crit;T.eh=1;T.sh=Math.min(.7,.12+d/200+(c?.2:0));burst(x,1.5,0,SP[k]?SPc(k):0xffe9a6,c?34:18);if(d)num((c?'CRIT ':'')+'-'+d,x,2.9,c?'#ff9a3c':'#ffe27a',c?1.5:1);try{if(c){ring(x,1.5,0xffb040,1);slash(x,0xffd060,.4)}if(!cfRM&&(c||d>=(T.emx||1e9)*.18)){T.hs=c?5:3;T.zk=c?1.3:.6}fxo2(c?'crit':'hit')}catch(e){}}
-function hurtFx(d){const f=d/Math.max(1,mhp());burst(T.hx,1.4,0,0xff5a5a,12+Math.min(30,Math.round(f*120)));num('-'+d,T.hx,3.2,'#ff6b6b',1+Math.min(.5,f*2));T.sh=Math.min(.6,.12+d/150);try{if(!cfRM&&f>.12){T.hs=3;T.zk=.6}fxo2('hurt',f);sfx('hurt')}catch(e){}}
+function hurtFx(d){const f=d/Math.max(1,mhp());burst(T.hx,1.4,0,0xff5a5a,12+Math.min(30,Math.round(f*120)));num('-'+d,T.hx,3.2,'#ff6b6b',1+Math.min(.5,f*2));T.sh=Math.min(.6,.12+d/150);try{if(!cfRM&&f>.12){T.hs=3;T.zk=.6}fxo2('hurt',f);sfx('hurt');arHurt()}catch(e){}}
 const MB=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,fog:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
 function orb(x0,x1,col,sz){const m=new THREE.Mesh(new THREE.SphereGeometry(sz||.28,10,8),MB(col));m.position.set(x0,1.8,0);fxAdd(m,.35,(o,dt,k)=>{o.position.x=x0+(x1-x0)*(1-k)})}
 function spear(x0,x1,col){const m=new THREE.Mesh(new THREE.ConeGeometry(.15,1.2,8),MB(col));m.rotation.z=-Math.PI/2;m.position.set(x0,1.8,0);fxAdd(m,.25,(o,dt,k)=>{o.position.x=x0+(x1-x0)*(1-k)})}
@@ -545,7 +545,26 @@ const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial
 g.children.slice().forEach(c=>{c.visible=false});g.add(sh);g.add(sp);
 const ph=Math.random()*6;T.spr.push(s=>{const b=Math.sin(s*2.2+ph)*.015;sp.scale.set(W*(1-b*.6),H*(1+b),1)});
 const m=isEn&&T.enb&&T.enb.material;if(m){let ev=m.emissiveIntensity;Object.defineProperty(m,'emissiveIntensity',{get:()=>ev,set:x=>{ev=x;const q=Math.min(3,1+Math.max(0,x-.18)*.9);sp.material.color.setRGB(q,q,q)},configurable:true})}}catch(e){}})}
-function arApply(v){if(!T||!T.hero)return;T.spr=[];arPut(T.hero,has('shadow')?['hero-shadow','hero']:has('light')?['hero-light','hero']:['hero'],3.1,0);
+/* Hero pose sheet: hero-poses.webp = 4 x 3 grid of 480 x 560 cells. Poses are played by combat actions. */
+const ATL={cols:4,rows:3,cw:480,ch:560,base:24,h:3.1,ref:458},POSES=['idle','ready','jump','slash1','sweep','hurt','guard','leap','thrust','focus','slash2'];let arVar=0;
+function arPose(g,tx){g.visible=true;if(g!==T.hero||g.userData.art)return;g.userData.art=1;
+const u=ATL.h/ATL.ref,Wd=ATL.cw*u,Hd=ATL.ch*u;tx.repeat.set(1/ATL.cols,1/ATL.rows);
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,fog:false,depthWrite:false}));sp.center.set(.5,0);sp.scale.set(Wd,Hd,1);
+const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:arShadowTex(),transparent:true,depthWrite:false,fog:false}));sh.rotation.x=-Math.PI/2;sh.scale.set(Wd*.55,Wd*.2,1);sh.position.y=.03;
+g.children.slice().forEach(c=>{c.visible=false});g.add(sh);g.add(sp);T.hsp=sp;
+let cur='';const show=n=>{const i=POSES.indexOf(n);if(i<0)return;cur=n;tx.offset.set((i%ATL.cols)/ATL.cols,1-(Math.floor(i/ATL.cols)+1)/ATL.rows)};
+T.hpose=q=>{T.pq=q.slice();T.pT=null};
+T.spr.push(s=>{if(T.pq&&T.pq.length){if(T.pT==null)T.pT=s;if(s-T.pT>=T.pq[0][1]/1000){T.pq.shift();T.pT=s}}
+const n=T.pq&&T.pq.length?T.pq[0][0]:(G&&G.view=='fight'&&T.en?'ready':'idle');if(n!==cur)show(n);
+const hop=n=='jump'?Math.sin(Math.min(1,(s-(T.pT||s))/.4)*Math.PI)*.5:0,b=Math.sin(s*2.2)*.012;sp.position.y=-ATL.base*u+hop;sp.scale.set(Wd*(1-b*.6),Hd*(1+b),1)});show('idle')}
+function arPoseFor(fx){if(!T.hpose)return;const fk=FK;let q=null;
+if(fk=='guard'||fk=='ward'||fk=='veil')q=[['guard',950]];
+else if(fk=='atk'){const V=[['ready','slash1'],['ready','sweep'],['slash1','thrust'],['sweep','slash2']][arVar++%4];q=[[V[0],200],[V[1],360]]}
+else if(MEL.includes(fk)){const V=[['jump','slash1'],['leap','slash2'],['jump','thrust'],['leap','sweep']][arVar++%4];q=[[V[0],230],[V[1],380]]}
+else if(SP[fk]||fk=='pot'||fk=='eth')q=[['focus',560]];
+if(q)T.hpose(q)}
+function arHurt(){if(!T.hpose)return;if(T.pq&&T.pq.length)T.pq.push(['hurt',380]);else T.hpose([['hurt',380]])}
+function arApply(v){if(!T||!T.hero)return;T.spr=[];T.pq=null;T.hpose=null;T.hsp=null;const hg=T.hero;hg.visible=false;arLoad('hero-poses',t=>{if(hg!==T.hero)return;if(t)arPose(hg,t);else arPut(hg,has('shadow')?['hero-shadow','hero']:has('light')?['hero-light','hero']:['hero'],3.1,0)});
 if(T.en&&G.c&&G.c.e){const e=G.c.e,n=e.n,k=e.beast!=null?2.5:e.boss?2.2:/Ogre|Titan|Golem/.test(n)||/Wyvern|Dragon|Wyrm/.test(n)?3.8:/Rat/.test(n)?2:/Wolf|Lynx|Hound|Jackal/.test(n)?2.3:3;arPut(T.en,['enemy-'+arSlug(n)],k,1)}}
 const arB3=build3;build3=function(v){arB3(v);try{arApply(v)}catch(e){}};
 </script>
@@ -557,9 +576,9 @@ function cfOv(){if(!cfEl){cfEl=document.createElement('div');cfEl.id='fxo';cfEl.
 function fxo2(kind,v){if(cfRM)return;try{const a=cfOv().children[0],f=Math.min(1,v||0),m={crit:['radial-gradient(circle,rgba(255,215,120,.5),rgba(255,160,40,.15) 70%,transparent)',380],kill:['radial-gradient(circle,rgba(255,250,230,.75),rgba(255,210,120,.25) 70%,transparent)',650],hurt:['radial-gradient(ellipse at center,transparent 30%,rgba(255,30,45,'+Math.min(.85,.35+f*2).toFixed(2)+') 130%)',450],hit:['radial-gradient(circle,rgba(255,255,255,.12),transparent 70%)',160]}[kind];if(!m)return;a.style.background=m[0];a.animate([{opacity:1},{opacity:0}],{duration:m[1],easing:'ease-out'})}catch(e){}}
 function fxo(v,fx){const e=cfOv(),inF=v=='fight'&&G&&G.c;e.classList.toggle('low',!!(inF&&G.hp>0&&G.hp<mhp()*.25));if(!inF||fx.includes('bm'))e.classList.remove('tg');else if(fx.includes('tg'))e.classList.add('tg');if(!has3()){if(fx.includes('ph'))fxo2('hurt',PD/Math.max(1,mhp()));if(fx.includes('eh'))fxo2(CRIT?'crit':'hit',0)}}
 const cfF3=fight3,cfB3=build3,cfSfx=sfx,cfWin=win,cfDie=die;
-function cfPre(fx){T.crit=CRIT;if(G.c&&G.c.e)T.emx=G.c.e.mx;if(fx.includes('bm')){T.chg=0;if(T.enb)T.enb.material.emissiveIntensity=.18}else if(fx.includes('tg')){T.chg=1;sfx('tele')}}
+function cfPre(fx){try{arPoseFor(fx)}catch(e){}T.crit=CRIT;if(G.c&&G.c.e)T.emx=G.c.e.mx;if(fx.includes('bm')){T.chg=0;if(T.enb)T.enb.material.emissiveIntensity=.18}else if(fx.includes('tg')){T.chg=1;sfx('tele')}}
 function cfDeath(en,x){try{burst(x,1.4,0,0xffd9a0,60);burst(x,.5,0,0xff7a2a,40);ring(x,.2,0xffffff,1);flat(x,0xffb040,3);pillar(x,0xfff0c0,7,.5);if(!cfRM){T.hs=4;T.zk=1.1}T.sh=.5;sfx('kill');fxo2('kill',1);const mb=T.enb&&T.enb.material,o=new THREE.Object3D();fxAdd(o,.55,(q,dt,k)=>{en.scale.setScalar(Math.max(.01,k));en.rotation.y+=dt*6;if(mb)mb.emissiveIntensity=3*(1-k)+.18})}catch(e){}}
-function cfKill(k){cfPre(FX);cfF3(FX);if(k.die){const h=T.hero,o=new THREE.Object3D(),px=T.hx;setTimeout(()=>{try{sfx('kill');fxo2('hurt',1);burst(px,1,0,0xff5a5a,30);fxAdd(o,.7,(q,dt,kk)=>{h.rotation.z=(1-kk)*1.5})}catch(e){}},420);return}const en=T.en,x=T.ex;setTimeout(()=>cfDeath(en,x),480)}
+function cfKill(k){cfPre(FX);cfF3(FX);if(k.die){const h=T.hero,o=new THREE.Object3D(),px=T.hx;setTimeout(()=>{try{sfx('kill');fxo2('hurt',1);burst(px,1,0,0xff5a5a,30);if(T.hpose)T.hpose([['hurt',900]]);fxAdd(o,.7,(q,dt,kk)=>{h.rotation.z=(1-kk)*1.5;if(T.hsp)T.hsp.material.rotation=(1-kk)*1.5})}catch(e){}},420);return}const en=T.en,x=T.ex;setTimeout(()=>cfDeath(en,x),480)}
 fight3=function(fx){if(T.skp){T.skp=0;return}if(T.dfr){clearTimeout(T.dfr);T.dfr=0;cfB3(T.dv);if(!T.en)return}try{cfPre(fx)}catch(e){}return cfF3(fx)};
 build3=function(v){if(T.dfr){clearTimeout(T.dfr);T.dfr=0}T.chg=0;const k=cfK();KL=null;if(k&&T.en&&!cfRM){try{T.dv=v;if(v=='fight')T.skp=1;cfKill(k);T.dfr=setTimeout(()=>{T.dfr=0;try{cfB3(v)}catch(e){}},k.die?950:850);return}catch(e){T.skp=0;T.dfr=0}}cfB3(v)};
 win=function(){try{if(!cfRM&&has3()&&T&&T.en&&G.c)KL={t:Date.now()}}catch(e){}return cfWin.apply(this,arguments)};
