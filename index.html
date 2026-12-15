@@ -75,7 +75,8 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 @keyframes lowhp{0%,100%{opacity:.15}50%{opacity:.9}}
 @keyframes tgp{0%,100%{opacity:.1}50%{opacity:.85}}
 @media (prefers-reduced-motion:reduce){#fxo{display:none}}
-#app::after{content:"Realm of Ashes v4.4";display:block;text-align:center;font-size:.7rem;color:var(--mut);opacity:.5;padding:14px 0}
+#app::after{content:"Realm of Ashes v4.5";display:block;text-align:center;font-size:.7rem;color:var(--mut);opacity:.5;padding:14px 0}
+#wlink{position:fixed;left:10px;bottom:10px;z-index:45;padding:7px 13px;border-radius:20px;border:1px solid #4a4062;background:rgba(12,10,20,.88);color:#d8c58a;font:12px Georgia,serif;letter-spacing:1px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -585,6 +586,7 @@ win=function(){try{if(!cfRM&&has3()&&T&&T.en&&G.c)KL={t:Date.now()}}catch(e){}re
 die=function(){try{if(!cfRM&&has3()&&T&&T.en&&G.c)KL={die:1,t:Date.now()}}catch(e){}return cfDie.apply(this,arguments)};
 sfx=function(t){if(t=='kill'||t=='hurt'||t=='tele'){if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.connect(g);g.connect(AC.destination);if(t=='kill'){o.type='sawtooth';o.frequency.setValueAtTime(220,n);o.frequency.exponentialRampToValueAtTime(30,n+.5);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.55);o.start(n);o.stop(n+.55)}else if(t=='hurt'){o.type='sine';o.frequency.setValueAtTime(90,n);o.frequency.exponentialRampToValueAtTime(35,n+.2);g.gain.setValueAtTime(.22,n);g.gain.exponentialRampToValueAtTime(.001,n+.22);o.start(n);o.stop(n+.22)}else{o.type='square';o.frequency.setValueAtTime(300,n);o.frequency.linearRampToValueAtTime(600,n+.3);g.gain.setValueAtTime(.06,n);g.gain.exponentialRampToValueAtTime(.001,n+.32);o.start(n);o.stop(n+.32)}}catch(e){}return}return cfSfx(t)};
 </script>
+<script>(()=>{const a=document.createElement('a');a.id='wlink';a.href='world.html';a.textContent='🌍 Open World (beta)';document.body.appendChild(a)})()</script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
